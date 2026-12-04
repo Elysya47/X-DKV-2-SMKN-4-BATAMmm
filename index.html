@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>X DKV 2 - Mobile App</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        mint: {
+                            light: '#E2F4EE',
+                            DEFAULT: '#A3D9C9',
+                            dark: '#68B69E',
+                        },
+                        choco: {
+                            light: '#D4B59D',
+                            DEFAULT: '#5C4033',
+                            dark: '#3D281D',
+                        },
+                        cream: {
+                            light: '#FAF6EE',
+                            DEFAULT: '#F5EBE6',
+                            dark: '#EAD5C9',
+                        }
+                    },
+                    fontFamily: {
+                        cursive: ['"Pacifico"', 'cursive'],
+                        sans: ['"Quicksand"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .bg-polkadot-light {
+            background-color: #E2F4EE;
+            background-image: radial-gradient(#5C4033 15%, transparent 16%), radial-gradient(#5C4033 15%, transparent 16%);
+            background-size: 24px 24px;
+            background-position: 0 0, 12px 12px;
+        }
+
+        .bg-polkadot-dark {
+            background-color: #3D281D;
+            background-image: radial-gradient(#A3D9C9 15%, transparent 16%), radial-gradient(#A3D9C9 15%, transparent 16%);
+            background-size: 24px 24px;
+            background-position: 0 0, 12px 12px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #A3D9C9;
+            border-radius: 4px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .animate-spin-slow {
+            animation: spin 8s linear infinite;
+        }
+
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-900 text-choco dark:text-cream font-sans min-h-screen flex items-center justify-center p-0 sm:py-6 sm:px-4 transition-colors duration-300">
+
+    <!-- MOBILE APP CONTAINER FRAME -->
+    <div id="app-container" class="w-full sm:max-w-[420px] h-screen sm:h-[880px] bg-polkadot-light dark:bg-polkadot-dark sm:rounded-[40px] shadow-2xl sm:border-[8px] sm:border-choco dark:sm:border-mint overflow-hidden flex flex-col relative transition-colors duration-300">
+        
+        <!-- PHONE NOTCH & STATUS BAR (Decorative for desktop frame look) -->
+        <div class="hidden sm:flex bg-choco dark:bg-mint text-cream dark:text-choco px-6 py-1.5 justify-between items-center text-[11px] font-bold z-50 select-none">
+            <span>03:14</span>
+            <div class="w-20 h-4 bg-black/80 dark:bg-black/30 rounded-full mx-auto"></div>
+            <div class="flex items-center gap-1.5">
+                <i class="fa-solid fa-signal"></i>
+                <i class="fa-solid fa-wifi"></i>
+                <i class="fa-solid fa-battery-full"></i>
+            </div>
+        </div>
+
+        <!-- APP HEADER BAR -->
+        <header class="bg-mint/95 dark:bg-choco-dark/95 backdrop-blur-md px-4 py-3 flex items-center justify-between border-b-2 border-choco/10 z-40 sticky top-0 shadow-sm">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-full bg-choco flex items-center justify-center text-mint font-cursive text-lg shadow-md border border-mint">
+                    Ch
+                </div>
+                <div>
+                    <h1 class="font-cursive text-lg text-choco dark:text-mint leading-tight">X DKV 2</h1>
+                    <p class="text-[10px] opacity-75 font-semibold">SMK Negeri 4 Batam</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="openAdminModal()" id="admin-badge-btn" class="bg-choco text-mint px-3 py-1.5 rounded-full text-[10px] font-bold shadow flex items-center gap-1.5 border border-mint/40">
+                    <i class="fa-solid fa-user-shield"></i> <span id="admin-badge-text">ADMIN</span>
+                </button>
+                <button onclick="toggleDarkMode()" class="w-8 h-8 rounded-full bg-cream dark:bg-choco text-choco dark:text-mint flex items-center justify-center shadow transition hover:scale-105" title="Ganti Tema">
+                    <i id="theme-icon" class="fa-solid fa-moon text-xs"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- MAIN SCROLLABLE APP CONTENT AREA -->
+        <main id="main-content-area" class="flex-1 overflow-y-auto pb-24 px-4 pt-4 relative hide-scrollbar">
+            
+            <!-- SCREEN 1: BERANDA -->
+            <div id="screen-beranda" class="app-screen space-y-4">
+                <!-- Welcome Banner Card -->
+                <div class="bg-cream dark:bg-choco-dark rounded-3xl p-6 shadow-xl border-2 border-mint text-center relative overflow-hidden">
+                    <div class="absolute -right-6 -bottom-6 opacity-10 text-7xl text-choco dark:text-mint pointer-events-none">
+                        <i class="fa-solid fa-palette"></i>
+                    </div>
+                    <span class="bg-mint text-choco px-3 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-sm">
+                        Sweet Minties Edition
+                    </span>
+                    <h2 class="font-cursive text-3xl text-choco dark:text-mint mt-3 mb-1">
+                        Kelas X DKV 2
+                    </h2>
+                    <p class="text-xs font-semibold opacity-80 mb-4">
+                        Tahun Ajaran 2026/2027
+                    </p>
+                    <p class="italic text-xs text-choco/90 dark:text-cream/90 bg-mint/20 dark:bg-choco p-3 rounded-2xl border border-mint mb-4">
+                        "Art is us, design is our soul."
+                    </p>
+
+                    <!-- Quick Stats Grid -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div onclick="switchTab('anggota')" class="bg-mint/40 dark:bg-choco p-3 rounded-2xl border border-choco/10 cursor-pointer hover:scale-105 transition">
+                            <i class="fa-solid fa-users text-choco dark:text-mint mb-1"></i>
+                            <div class="text-[10px] opacity-75 uppercase font-bold">Total Siswa</div>
+                            <div class="text-base font-bold text-choco dark:text-mint">35 Orang</div>
+                        </div>
+                        <div onclick="switchTab('kas')" class="bg-mint/40 dark:bg-choco p-3 rounded-2xl border border-choco/10 cursor-pointer hover:scale-105 transition">
+                            <i class="fa-solid fa-wallet text-choco dark:text-mint mb-1"></i>
+                            <div class="text-[10px] opacity-75 uppercase font-bold">Saldo Kas</div>
+                            <div class="text-base font-bold text-choco dark:text-mint" id="display-saldo-kas">Rp 760K</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Edit Saldo Box -->
+                <div id="admin-saldo-box" class="hidden bg-cream dark:bg-choco-dark p-4 rounded-2xl border-2 border-mint shadow-md space-y-2">
+                    <h4 class="text-xs font-bold uppercase text-choco dark:text-mint"><i class="fa-solid fa-pen-to-square"></i> Edit Saldo Kas (Admin)</h4>
+                    <div class="flex gap-2">
+                        <input type="text" id="input-saldo-kas" placeholder="Cth: Rp 800.000" class="flex-1 px-3 py-2 rounded-xl bg-mint/20 dark:bg-choco text-xs border border-choco/20">
+                        <button onclick="updateSaldoKas()" class="bg-choco text-mint px-4 py-2 rounded-xl text-xs font-bold shadow">Simpan</button>
+                    </div>
+                </div>
+
+                <!-- Info Singkat Card -->
+                <div class="bg-cream dark:bg-choco-dark rounded-3xl p-5 shadow-lg border-2 border-mint space-y-3">
+                    <h3 class="font-cursive text-xl text-choco dark:text-mint flex items-center gap-2">
+                        <i class="fa-solid fa-circle-info text-mint"></i> Informasi Kelas
+                    </h3>
+                    <div class="space-y-2 text-xs font-medium divide-y divide-choco/10">
+                        <div class="flex justify-between pt-1">
+                            <span class="opacity-75">Wali Kelas:</span>
+                            <span class="font-bold">Rizka Septialis S.Pd.</span>
+                        </div>
+                        <div class="flex justify-between pt-2">
+                            <span class="opacity-75">Jurusan:</span>
+                            <span class="font-bold">Desain Komunikasi Visual</span>
+                        </div>
+                        <div class="flex justify-between pt-2">
+                            <span class="opacity-75">Sekolah:</span>
+                            <span class="font-bold">SMK Negeri 4 Batam</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Shortcuts -->
+                <div class="grid grid-cols-4 gap-2 text-center">
+                    <button onclick="switchTab('jadwal')" class="bg-cream dark:bg-choco-dark p-3 rounded-2xl border border-mint shadow hover:scale-105 transition flex flex-col items-center">
+                        <i class="fa-solid fa-calendar-days text-choco dark:text-mint text-base mb-1"></i>
+                        <span class="text-[10px] font-bold">Jadwal</span>
+                    </button>
+                    <button onclick="switchTab('piket')" class="bg-cream dark:bg-choco-dark p-3 rounded-2xl border border-mint shadow hover:scale-105 transition flex flex-col items-center">
+                        <i class="fa-solid fa-broom text-choco dark:text-mint text-base mb-1"></i>
+                        <span class="text-[10px] font-bold">Piket</span>
+                    </button>
+                    <button onclick="switchTab('absensi')" class="bg-cream dark:bg-choco-dark p-3 rounded-2xl border border-mint shadow hover:scale-105 transition flex flex-col items-center">
+                        <i class="fa-solid fa-clipboard-user text-choco dark:text-mint text-base mb-1"></i>
+                        <span class="text-[10px] font-bold">Absen</span>
+                    </button>
+                    <button onclick="switchTab('playlist')" class="bg-cream dark:bg-choco-dark p-3 rounded-2xl border border-mint shadow hover:scale-105 transition flex flex-col items-center">
+                        <i class="fa-solid fa-music text-choco dark:text-mint text-base mb-1"></i>
+                        <span class="text-[10px] font-bold">Playlist</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- SCREEN 2: ANGGOTA & STRUKTUR -->
+            <div id="screen-anggota" class="app-screen space-y-4 hidden">
+                <div class="flex bg-mint/30 dark:bg-choco/40 p-1 rounded-2xl border border-mint mb-2">
+                    <button onclick="switchSubTab('siswa')" id="btn-sub-siswa" class="flex-1 py-2 rounded-xl text-xs font-bold bg-choco text-mint shadow transition">Daftar Siswa (35)</button>
+                    <button onclick="switchSubTab('struktur')" id="btn-sub-struktur" class="flex-1 py-2 rounded-xl text-xs font-bold text-choco dark:text-mint transition">Struktur Kelas</button>
+                </div>
+
+                <!-- SUBTAB: SISWA -->
+                <div id="subtab-siswa" class="space-y-3">
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-choco/50 dark:text-mint/50">
+                            <i class="fa-solid fa-search text-xs"></i>
+                        </span>
+                        <input type="text" id="search-siswa" onkeyup="filterSiswa()" placeholder="Cari nama siswa..." class="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-cream dark:bg-choco-dark text-xs border border-mint shadow-sm focus:outline-none focus:ring-2 focus:ring-mint">
+                    </div>
+
+                    <div id="siswa-grid" class="grid grid-cols-1 gap-2.5">
+                        <!-- Rendered by JS -->
+                    </div>
+
+                    <!-- Admin Add Siswa Box -->
+                    <div id="admin-add-siswa-box" class="hidden bg-cream dark:bg-choco-dark p-4 rounded-3xl border-2 border-mint shadow-xl space-y-3 mt-4">
+                        <h4 class="font-cursive text-base text-choco dark:text-mint"><i class="fa-solid fa-user-plus"></i> Tambah Siswa (Admin)</h4>
+                        <div class="space-y-2 text-xs">
+                            <input type="text" id="new-nama" placeholder="Nama Lengkap" class="w-full p-2.5 rounded-xl bg-mint/20 dark:bg-choco border border-choco/20">
+                            <div class="flex gap-2">
+                                <input type="text" id="new-panggilan" placeholder="Panggilan" class="flex-1 p-2.5 rounded-xl bg-mint/20 dark:bg-choco border border-choco/20">
+                                <input type="text" id="new-nis" placeholder="NIS" class="w-24 p-2.5 rounded-xl bg-mint/20 dark:bg-choco border border-choco/20">
+                            </div>
+                            <select id="new-gender" class="w-full p-2.5 rounded-xl bg-mint/20 dark:bg-choco border border-choco/20">
+                                <option value="L">Laki-Laki</option>
+                                <option value="P">Perempuan</option>
+                            </select>
+                            <button onclick="addNewSiswa()" class="w-full bg-choco text-mint font-bold py-2.5 rounded-xl shadow">Tambah Siswa</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUBTAB: STRUKTUR -->
+                <div id="subtab-struktur" class="space-y-3 hidden">
+                    <div id="struktur-container" class="space-y-2.5">
+                        <!-- Rendered by JS -->
+                    </div>
+
+                    <div id="admin-struktur-box" class="hidden bg-cream dark:bg-choco-dark p-4 rounded-3xl border-2 border-mint shadow-xl space-y-3 mt-4">
+                        <h4 class="font-cursive text-base text-choco dark:text-mint"><i class="fa-solid fa-pen-to-square"></i> Edit Struktur (Admin)</h4>
+                        <div class="space-y-2 text-xs">
+                            <select id="edit-strukt-id" class="w-full p-2.5 rounded-xl bg-mint/20 dark:bg-choco border border-choco/20">
+                                <option value="walas">Wali Kelas</option>
+                                <option value="ketua">Ketua Kelas</option>
+                                <option value="wakil">Wakil Ketua</option>
+                                <option value="sekretaris">Sekretaris</option>
+                                <option value="bendahara">Bendahara</option>
+                                <option value="kebersihan">Seksi Kebersihan</option>
+                                <option value="keamanan">Seksi Keamanan</option>
+                            </select>
+                            <input type="text" id="edit-strukt-val" placeholder="Nama Pejabat Baru" class="w-full p-2.5 rounded-xl bg-mint/20 dark:bg-choco border border-choco/20">
+                            <button onclick="updateStruktur()" class="w-full bg-choco text-mint font-bold py-2.5 rounded-xl shadow">Perbarui Struktur</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCREEN 3: JADWAL & PIKET -->
+            <div id="screen-jadwal" class="app-screen space-y-4 hidden">
+                <div class="flex bg-mint/30 dark:bg-choco/40 p-1 rounded-2xl border border-mint mb-2">
+                    <button onclick="switchJadwalTab('pelajaran')" id="btn-jadwal-mapel" class="flex-1 py-2 rounded-xl text-xs font-bold bg-choco text-mint shadow transition">Jadwal Mapel</button>
+                    <button onclick="switchJadwalTab('piket')" id="btn-jadwal-piket" class="flex-1 py-2 rounded-xl text-xs font-bold text-choco dark:text-mint transition">Jadwal Piket</button>
+                </div>
+
+                <!-- SUBTAB MAPEL -->
+                <div id="subtab-mapel" class="space-y-3">
+                    <div class="flex gap-2">
+                        <button onclick="switchJadwal('ganjil')" id="btn-ganjil" class="flex-1 py-1.5 rounded-xl text-xs font-bold bg-choco text-mint shadow">Minggu Ganjil</button>
+                        <button onclick="switchJadwal('genap')" id="btn-genap" class="flex-1 py-1.5 rounded-xl text-xs font-bold bg-mint/40 text-choco dark:text-mint">Minggu Genap</button>
+                    </div>
+
+                    <div id="jadwal-container" class="space-y-3">
+                        <!-- Rendered by JS -->
+                    </div>
+
+                    <div id="admin-jadwal-box" class="hidden bg-cream dark:bg-choco-dark p-4 rounded-3xl border-2 border-mint shadow-xl space-y-3">
+                        <h4 class="font-cursive text-base text-choco dark:text-mint"><i class="fa-solid fa-calendar-plus"></i> Tambah Mapel (Admin)</h4>
+                        <div class="space-y-2 text-xs">
+                            <div class="flex gap-2">
+                                <select id="jadwal-minggu-edit" class="flex-1 p-2.5 rounded-xl bg-mint/20 dark:bg-choco border border-choco/20">
+                                    <option value="ganjil">Ganjil</option>
+                                    <option value="genap">Genap</option>
+                                </select>
+                                <select id="jadwal-hari-edit" class="flex-1 p-2.5 rounded-xl bg-mint/20 dark:bg-choco border border-choco/20">
+                                    <option value="Senin">Senin</option>
+                                    <option value="Selasa">Selasa</option>
+                                    <option value="Rabu">Rabu</option>
+                                    <option value="Kamis">Kamis</option>
+                                    <option value="Jumat">Jumat</option>
+                                </select>
+                            </div>
+                            <input type="text" id="jadwal-mapel-edit" placeholder="Cth: Jam 2-3: MTK - Bu Anah" class="w-full p-2.5 rounded-xl bg-mint/20 dark:bg-choco border border-choco/20">
+                            <button onclick="addJadwalMapel()" class="w-full bg-choco text-mint font-bold py-2.5 rounded-xl shadow">Tambah Mapel</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUBTAB PIKET -->
+                <div id="subtab-piket" class="space-y-3 hidden">
+                    <div id="piket-container" class="space-y-3">
+                        <!-- Rendered by JS -->
+                    </div>
+
+                    <div id="admin-piket-box" class="hidden bg-cream dark:bg-choco-dark p-4 rounded-3xl border-2 border-mint shadow-xl space-y-3">
+                        <h4 class="font-cursive text-base text-choco dark:text-mint"><i class="fa-solid fa-broom"></i> Tambah Piket (Admin)</h4>
+                        <div class="space-y-2 text-xs">
+                            <select id="piket-hari-edit" class="w-full p-2.5 rounded-xl bg-mint/20 dark:bg-choco border border-choco/20">
+                                <option value="Senin">Senin</option>
+                                <option value="Selasa">Selasa</option>
+                                <option value="Rabu">Rabu</option>
+                                <option value="Kamis">Kamis</option>
+                                <option value="Jumat">Jumat</option>
+                            </select>
+                            <input type="text" id="piket-nama-edit" placeholder="Nama Petugas" class="w-full p-2.5 rounded-xl bg-mint/20 dark:bg-choco border border-choco/20">
+                            <button onclick="addPiketSiswa()" class="w-full bg-choco text-mint font-bold py-2.5 rounded-xl shadow">Tambah Petugas</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCREEN 4: UANG KAS & ABSENSI -->
+            <div id="screen-kas" class="app-screen space-y-4 hidden">
+                <div class="flex bg-mint/30 dark:bg-choco/40 p-1 rounded-2xl border border-mint mb-2">
+                    <button onclick="switchAppTab('kas')" id="btn-app-kas" class="flex-1 py-2 rounded-xl text-xs font-bold bg-choco text-mint shadow transition">Uang Kas</button>
+                    <button onclick="switchAppTab('absen')" id="btn-app-absen" class="flex-1 py-2 rounded-xl text-xs font-bold text-choco dark:text-mint transition">Absensi</button>
+                </div>
+
+                <!-- VIEW KAS -->
+                <div id="view-kas" class="space-y-3">
+                    <div class="flex overflow-x-auto gap-1.5 py-1 hide-scrollbar" id="month-tabs">
+                        <!-- Month tabs rendered via JS -->
+                    </div>
+
+                    <div class="bg-cream dark:bg-choco-dark rounded-3xl p-4 shadow-xl border-2 border-mint space-y-3">
+                        <div class="flex justify-between items-center">
+                            <h3 class="font-bold text-xs text-choco dark:text-mint" id="current-month-title">Bulan: Juli</h3>
+                            <input type="text" id="search-kas" onkeyup="filterKas()" placeholder="Cari..." class="px-3 py-1.5 rounded-xl bg-mint/20 dark:bg-choco text-[10px] border border-choco/20 w-28">
+                        </div>
+                        <div class="max-h-80 overflow-y-auto space-y-2">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="border-b border-choco/20 text-[10px] uppercase text-choco dark:text-mint">
+                                        <th class="py-2 px-2">No</th>
+                                        <th class="py-2 px-2">Nama</th>
+                                        <th class="py-2 px-2">Bayar</th>
+                                        <th class="py-2 px-2">Status</th>
+                                        <th class="py-2 px-2 text-center admin-only-col hidden">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="kas-table-body">
+                                    <!-- Generated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="admin-kas-box" class="hidden bg-cream dark:bg-choco-dark p-4 rounded-3xl border-2 border-mint shadow-xl space-y-3">
+                        <h4 class="font-cursive text-sm text-choco dark:text-mint"><i class="fa-solid fa-hand-holding-dollar"></i> Input Kas (Admin)</h4>
+                        <div class="space-y-2 text-xs">
+                            <select id="kas-edit-siswa" class="w-full p-2.5 rounded-xl bg-mint/20 dark:bg-choco border border-choco/20"></select>
+                            <div class="flex gap-2">
+                                <select id="kas-edit-bulan" class="flex-1 p-2.5 rounded-xl bg-mint/20 dark:bg-choco border border-choco/20"></select>
+                                <input type="number" id="kas-edit-nominal" placeholder="Nominal (20000)" class="flex-1 p-2.5 rounded-xl bg-mint/20 dark:bg-choco border border-choco/20">
+                            </div>
+                            <button onclick="updateKasData()" class="w-full bg-choco text-mint font-bold py-2 rounded-xl shadow">Simpan Kas</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW ABSENSI -->
+                <div id="view-absen" class="space-y-3 hidden">
+                    <div class="bg-cream dark:bg-choco-dark rounded-3xl p-4 shadow-xl border-2 border-mint space-y-3">
+                        <div class="flex justify-between items-center">
+                            <h3 class="font-bold text-xs text-choco dark:text-mint">Absensi Harian (35 Siswa)</h3>
+                            <input type="text" id="search-absen" onkeyup="filterAbsen()" placeholder="Cari..." class="px-3 py-1.5 rounded-xl bg-mint/20 dark:bg-choco text-[10px] border border-choco/20 w-28">
+                        </div>
+                        <div class="max-h-80 overflow-y-auto space-y-2">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="border-b border-choco/20 text-[10px] uppercase text-choco dark:text-mint">
+                                        <th class="py-2 px-2">No</th>
+                                        <th class="py-2 px-2">Nama</th>
+                                        <th class="py-2 px-2">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="absen-table-body">
+                                    <!-- Generated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="admin-absen-box" class="hidden bg-cream dark:bg-choco-dark p-4 rounded-3xl border-2 border-mint shadow-xl space-y-3">
+                        <h4 class="font-cursive text-sm text-choco dark:text-mint"><i class="fa-solid fa-clipboard-user"></i> Absen Siswa (Admin)</h4>
+                        <div class="space-y-2 text-xs">
+                            <select id="absen-edit-siswa" class="w-full p-2.5 rounded-xl bg-mint/20 dark:bg-choco border border-choco/20"></select>
+                            <div class="flex gap-2">
+                                <input type="date" id="absen-edit-tgl" class="flex-1 p-2.5 rounded-xl bg-mint/20 dark:bg-choco border border-choco/20">
+                                <select id="absen-edit-status" class="flex-1 p-2.5 rounded-xl bg-mint/20 dark:bg-choco border border-choco/20">
+                                    <option value="Hadir">Hadir</option>
+                                    <option value="Sakit">Sakit</option>
+                                    <option value="Izin">Izin</option>
+                                    <option value="Alfa">Alfa</option>
+                                    <option value="Telat">Telat</option>
+                                </select>
+                            </div>
+                            <button onclick="updateAbsenData()" class="w-full bg-choco text-mint font-bold py-2 rounded-xl shadow">Simpan Absen</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCREEN 5: PLAYLIST & LAINNYA -->
+            <div id="screen-playlist" class="app-screen space-y-4 hidden">
+                <div class="bg-cream dark:bg-choco-dark rounded-3xl p-5 shadow-xl border-2 border-mint flex flex-col items-center text-center gap-4">
+                    <div class="relative w-28 h-28 flex items-center justify-center">
+                        <div class="absolute w-28 h-28 rounded-full bg-choco border-4 border-mint shadow-xl animate-spin-slow flex items-center justify-center">
+                            <div class="w-8 h-8 rounded-full bg-mint border-2 border-choco flex items-center justify-center">
+                                <div class="w-2 h-2 rounded-full bg-choco"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="font-cursive text-2xl text-choco dark:text-mint">Mint Choco Melodies</h3>
+                        <p class="text-xs opacity-80">Daftar lagu kesukaan 35 siswa X DKV 2 saat mendesain.</p>
+                    </div>
+                </div>
+
+                <div class="bg-cream dark:bg-choco-dark rounded-3xl p-4 shadow-xl border-2 border-mint space-y-3">
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-bold text-xs text-choco dark:text-mint">Playlist Fav Song</h3>
+                        <input type="text" id="search-playlist" onkeyup="filterPlaylist()" placeholder="Cari lagu..." class="px-3 py-1.5 rounded-xl bg-mint/20 dark:bg-choco text-[10px] border border-choco/20 w-32">
+                    </div>
+                    <div class="grid grid-cols-1 gap-2.5 max-h-72 overflow-y-auto" id="playlist-grid">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+
+                <div id="admin-playlist-box" class="hidden bg-cream dark:bg-choco-dark p-4 rounded-3xl border-2 border-mint shadow-xl space-y-3">
+                    <h4 class="font-cursive text-sm text-choco dark:text-mint"><i class="fa-solid fa-music"></i> Edit Lagu (Admin)</h4>
+                    <div class="space-y-2 text-xs">
+                        <select id="playlist-edit-siswa" class="w-full p-2.5 rounded-xl bg-mint/20 dark:bg-choco border border-choco/20"></select>
+                        <input type="text" id="playlist-edit-lagu" placeholder="Judul Lagu & Artis Favorit" class="w-full p-2.5 rounded-xl bg-mint/20 dark:bg-choco border border-choco/20">
+                        <button onclick="updatePlaylistData()" class="w-full bg-choco text-mint font-bold py-2 rounded-xl shadow">Simpan Lagu</button>
+                    </div>
+                </div>
+
+                <!-- Footer App Info -->
+                <div class="text-center py-4 space-y-1 text-[11px] opacity-75">
+                    <p class="font-bold text-mint">X DKV 2 Mobile App v2.0</p>
+                    <p>© 2026/2027 SMK Negeri 4 Batam</p>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- MOBILE APP BOTTOM NAVIGATION BAR -->
+        <nav class="absolute bottom-0 left-0 right-0 bg-mint/95 dark:bg-choco-dark/95 backdrop-blur-md border-t-2 border-choco/10 px-2 py-2 flex justify-around items-center z-50 shadow-2xl">
+            <button onclick="switchTab('beranda')" id="nav-beranda" class="flex flex-col items-center py-1 px-3 rounded-2xl text-choco dark:text-mint font-bold transition scale-105">
+                <i class="fa-solid fa-house text-base mb-0.5"></i>
+                <span class="text-[10px]">Home</span>
+            </button>
+            <button onclick="switchTab('anggota')" id="nav-anggota" class="flex flex-col items-center py-1 px-3 rounded-2xl text-choco/60 dark:text-cream/60 font-bold transition">
+                <i class="fa-solid fa-users text-base mb-0.5"></i>
+                <span class="text-[10px]">Anggota</span>
+            </button>
+            <button onclick="switchTab('jadwal')" id="nav-jadwal" class="flex flex-col items-center py-1 px-3 rounded-2xl text-choco/60 dark:text-cream/60 font-bold transition">
+                <i class="fa-solid fa-calendar-days text-base mb-0.5"></i>
+                <span class="text-[10px]">Jadwal</span>
+            </button>
+            <button onclick="switchTab('kas')" id="nav-kas" class="flex flex-col items-center py-1 px-3 rounded-2xl text-choco/60 dark:text-cream/60 font-bold transition">
+                <i class="fa-solid fa-wallet text-base mb-0.5"></i>
+                <span class="text-[10px]">Keuangan</span>
+            </button>
+            <button onclick="switchTab('playlist')" id="nav-playlist" class="flex flex-col items-center py-1 px-3 rounded-2xl text-choco/60 dark:text-cream/60 font-bold transition">
+                <i class="fa-solid fa-music text-base mb-0.5"></i>
+                <span class="text-[10px]">Playlist</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <!-- MODAL BIODATA SISWA -->
+    <div id="biodata-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm hidden p-4">
+        <div class="bg-cream dark:bg-choco-dark max-w-sm w-full rounded-3xl p-6 shadow-2xl border-4 border-mint relative text-choco dark:text-cream animate-in zoom-in duration-200">
+            <button onclick="closeBiodataModal()" class="absolute top-4 right-4 bg-choco text-mint w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs shadow">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="text-center mb-4">
+                <div class="w-14 h-14 bg-mint text-choco rounded-full flex items-center justify-center font-cursive text-xl mx-auto mb-2 shadow">
+                    <i class="fa-solid fa-user-graduate"></i>
+                </div>
+                <h3 id="modal-nama-lengkap" class="font-cursive text-xl text-choco dark:text-mint leading-tight">Nama Siswa</h3>
+                <p id="modal-panggilan" class="text-[11px] opacity-80 font-semibold">Panggilan</p>
+            </div>
+
+            <div class="space-y-2 text-xs bg-mint/20 dark:bg-choco/40 p-3.5 rounded-2xl border border-mint max-h-56 overflow-y-auto">
+                <div class="flex justify-between border-b border-choco/10 pb-1">
+                    <span class="opacity-75">NIS:</span>
+                    <span id="modal-nis" class="font-bold">-</span>
+                </div>
+                <div class="flex justify-between border-b border-choco/10 pb-1">
+                    <span class="opacity-75">TTL:</span>
+                    <span id="modal-ttl" class="font-bold text-right">-</span>
+                </div>
+                <div class="flex justify-between border-b border-choco/10 pb-1">
+                    <span class="opacity-75">Zodiak:</span>
+                    <span id="modal-zodiak" class="font-bold">-</span>
+                </div>
+                <div class="flex justify-between border-b border-choco/10 pb-1">
+                    <span class="opacity-75">Gender:</span>
+                    <span id="modal-gender" class="font-bold">-</span>
+                </div>
+                <div class="flex justify-between border-b border-choco/10 pb-1">
+                    <span class="opacity-75">Alamat:</span>
+                    <span id="modal-alamat" class="font-bold text-right">-</span>
+                </div>
+                <div class="flex justify-between border-b border-choco/10 pb-1">
+                    <span class="opacity-75">Hobi:</span>
+                    <span id="modal-hobi" class="font-bold text-right">-</span>
+                </div>
+                <div class="flex justify-between border-b border-choco/10 pb-1">
+                    <span class="opacity-75">Cita-cita:</span>
+                    <span id="modal-citacita" class="font-bold text-right">-</span>
+                </div>
+                <div class="flex justify-between border-b border-choco/10 pb-1">
+                    <span class="opacity-75">Instagram:</span>
+                    <span id="modal-ig" class="font-bold">-</span>
+                </div>
+                <div class="pt-1">
+                    <span class="opacity-75 block mb-0.5">Motto:</span>
+                    <span id="modal-motto" class="italic font-medium text-choco-dark dark:text-mint-light">"-"</span>
+                </div>
+            </div>
+
+            <div id="admin-biodata-edit-btn" class="hidden mt-3">
+                <button onclick="openAdminEditBiodata()" class="w-full bg-choco text-mint font-bold py-2 rounded-xl text-xs shadow hover:bg-choco-dark">
+                    <i class="fa-solid fa-pen-to-square"></i> Edit Biodata Siswa (Admin)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN LOGIN MODAL -->
+    <div id="admin-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm hidden p-4">
+        <div class="bg-cream dark:bg-choco-dark max-w-xs w-full rounded-3xl p-6 shadow-2xl border-4 border-mint relative text-choco dark:text-cream">
+            <button onclick="closeAdminModal()" class="absolute top-4 right-4 bg-choco text-mint w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs shadow">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="text-center mb-5">
+                <div class="w-12 h-12 bg-mint text-choco rounded-full flex items-center justify-center text-lg mx-auto mb-2 shadow">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <h3 class="font-cursive text-xl text-choco dark:text-mint">Admin Login</h3>
+                <p class="text-[11px] opacity-75">Password rahasia (7 huruf)</p>
+            </div>
+            <div class="space-y-3">
+                <input type="password" id="admin-password-input" placeholder="•••••••" class="w-full p-3 rounded-xl bg-mint/20 dark:bg-choco text-center text-base tracking-widest border border-choco/20 focus:outline-none focus:ring-2 focus:ring-mint">
+                <button onclick="verifyAdminPassword()" class="w-full bg-choco hover:bg-choco-dark text-mint font-bold py-3 rounded-xl shadow transition text-xs">
+                    LOGIN ADMIN
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT LOGIC -->
+    <script>
+        let siswaList = [
+            {id: 1, nama: "ADARA NURFIANSYAH", panggilan: "Adara", nis: "2615037", ttl: "Kampung Tangah, 14 November 2010", zodiak: "Scorpio", gender: "P", alamat: "Taman Kartini Raya 2", hobi: "Menggambar", citacita: "Pengusaha", ig: "@darayadara_", motto: "-"},
+            {id: 2, nama: "ADITYA ALFHARIZ", panggilan: "Adit/Fhariz", nis: "2615038", ttl: "Batam, 16 Januari 2011", zodiak: "Capricorn", gender: "L", alamat: "Kavling Madani", hobi: "Main Game", citacita: "Pengusaha", ig: "@frizzy_4x", motto: "-"},
+            {id: 3, nama: "AISYATUL RAMADANIAH SAMSIR", panggilan: "Syatul", nis: "2615039", ttl: "Batam, 7 September 2010", zodiak: "Virgo", gender: "P", alamat: "Temiang", hobi: "Make Up", citacita: "Pengusaha Butik & MUA", ig: "@apsii.224", motto: "-"},
+            {id: 4, nama: "ANGELYN NATASYA TAMBUNAN", panggilan: "Tasya", nis: "2615040", ttl: "Batam, 27 Mei 2010", zodiak: "Gemini", gender: "P", alamat: "KSB Tiban Mentarau", hobi: "Menggambar dan Badminton", citacita: "Wedding Fotografer", ig: "@nasya._lynn", motto: "-"},
+            {id: 5, nama: "AVARA MOHANA SEPTEVI ANWAR", panggilan: "Avara", nis: "2615041", ttl: "Makkah, 19 September 2010", zodiak: "Virgo", gender: "P", alamat: "Pondok Pelangi", hobi: "Volly", citacita: "Welder", ig: "@aisy_ah2244", motto: "-"},
+            {id: 6, nama: "ARTIKA SARI DEVI", panggilan: "Tika", nis: "2615042", ttl: "Batam, 2 Agustus 2010", zodiak: "Leo", gender: "P", alamat: "Tanjung Riau", hobi: "Berenang", citacita: "Dokter", ig: "@_theonlyykaa", motto: "-"},
+            {id: 7, nama: "CELLINE", panggilan: "Celline", nis: "2615044", ttl: "Cirebon, 2 Mei 2011", zodiak: "Aquarius", gender: "P", alamat: "Tiban Indah GPI Cendana", hobi: "Menggambar", citacita: "Dokter", ig: "@lxlinn_1", motto: "-"},
+            {id: 8, nama: "DIMAS FIRMANSYAH RAMADHAN", panggilan: "Dimas", nis: "2615046", ttl: "Batam, 29 Agustus 2010", zodiak: "Virgo", gender: "L", alamat: "Tanjung Uma", hobi: "Volly", citacita: "Pengusaha", ig: "@dimasfirmansyah", motto: "-"},
+            {id: 9, nama: "FATAN RUZAIN", panggilan: "Fatan", nis: "2615047", ttl: "Medan, 17 Juli 2011", zodiak: "Cancer", gender: "L", alamat: "Masyeba Permai 1", hobi: "Menggambar", citacita: "Business Man", ig: "@tan_25741", motto: "-"},
+            {id: 10, nama: "GRACIA LAURA ARDIAN", panggilan: "Gracia", nis: "2615049", ttl: "Batam, 24 Oktober 2010", zodiak: "Scorpio", gender: "P", alamat: "Taman Laguna Indah", hobi: "Menggambar", citacita: "Illustrator Animasi", ig: "@mochiaaww11", motto: "-"},
+            {id: 11, nama: "HENOKH VALENTINO PAREANG", panggilan: "Henokh", nis: "2615050", ttl: "Batam, 12 Februari 2009", zodiak: "Aquarius", gender: "L", alamat: "Tiban V Cendrawasih ", hobi: "Main Game", citacita: "Streamer", ig: "@valen87", motto: "-"},
+            {id: 12, nama: "HIRMA MALINI", panggilan: "Hirma", nis: "2615051", ttl: "Batam, 1 Desember 2011", zodiak: "Sagitarius", gender: "P", alamat: "Kav Madani", hobi: "Menulis", citacita: "Pengusaha", ig: "@h1rm.4", motto: "-"},
+            {id: 13, nama: "JECK LISON", panggilan: "Jeck", nis: "2615052", ttl: "Batam, 26 Juli 2010", zodiak: "Leo", gender: "L", alamat: "Perumahan Tiban Anggrek", hobi: "Menggambar", citacita: "Pengusaha", ig: "@jecie2610", motto: "-"},
+            {id: 14, nama: "LENNI AGUSTINA BR SIANTURI", panggilan: "Lenni", nis: "2615053", ttl: "Pekan Baru, 17 Agustus 2010", zodiak: "Leo", gender: "P", alamat: "Tiban 1", hobi: "Make Up", citacita: "Salon Owner", ig: "@baby_kinds_o", motto: "-"},
+            {id: 15, nama: "LIVI ANGGELIA LIU", panggilan: "Livi", nis: "2615054", ttl: "Batam, 30 Januari 2011", zodiak: "Aquarius", gender: "P", alamat: "Perumahan Sun Beach Palace", hobi: "Menggambar", citacita: "Animator/Illustrator", ig: "@vixera.vinggel", motto: "-"},
+            {id: 16, nama: "KYARA RAYSA HENGKENGBALA", panggilan: "Kyara", nis: "2615055", ttl: "Sukaramai, 29 Oktober 2011", zodiak: "Scorpio", gender: "P", alamat: "Tiban Kampung", hobi: "Menggambar", citacita: "Illustrator", ig: "@xxslyvainelnyxx", motto: "-"},
+            {id: 17, nama: "KHAIRANI NABILA PUTERI", panggilan: "Khairani", nis: "2615056", ttl: "Batam, 31 Desember 2009", zodiak: "Capricorn", gender: "P", alamat: "Tiban Indah Permai", hobi: "Mendengar Musik", citacita: "Orang Sukses", ig: "@kkyrni", motto: "-"},
+            {id: 18, nama: "MOHAMMAD AL RAJA BUDIMAN", panggilan: "Raja", nis: "2615057", ttl: "Batam, 16 Januari 2010", zodiak: "Capricorn", gender: "L", alamat: "Komplek Perbengkelan", hobi: "Main Game", citacita: "Pengusaha", ig: "@kudalautya", motto: "-"},
+            {id: 19, nama: "MEDIAN ARYA PANJI SETIAWAN", panggilan: "Median", nis: "2615058", ttl: "Yogyakarta, 29 Mei 2010", zodiak: "Gemini", gender: "L", alamat: "-", hobi: "Main Game", citacita: "Aviation-Related", ig: "@notaryaofficial", motto: "-"},
+            {id: 20, nama: "MARIO ARTHA PUTRA", panggilan: "Mario", nis: "2615059", ttl: "Batam, 9 Agustus 2010", zodiak: "Leo", gender: "L", alamat: "GPI Dhalia", hobi: "Nonton Film", citacita: "Pengusaha", ig: "@yooo_19", motto: "-"},
+            {id: 21, nama: "MUHAMMAD RAFI NASUTION", panggilan: "Rafi", nis: "2615060", ttl: "Batam, 16 Februari 2010", zodiak: "Aquarius", gender: "L", alamat: "Tiban Ayu", hobi: "Basket", citacita: "Pengusaha", ig: "@rafinast_dkv", motto: "-"},
+            {id: 22, nama: "MUHAMMAD AZHAR FIRDAUS", panggilan: "Azhar", nis: "2615061", ttl: "Batam, 4 November 2010", zodiak: "Scorpio", gender: "L", alamat: "Tanjung Uma", hobi: "Main Game", citacita: "Bebas", ig: "@_zhaaarr04", motto: "-"},
+            {id: 23, nama: "MUHAMMAD FARREL FERDIAN", panggilan: "Farrel", nis: "2615062", ttl: "Batam, 6 Oktober 2010", zodiak: "Libra", gender: "L", alamat: "Taman Sari", hobi: "Main Game", citacita: "Art Director", ig: "@_neverkillyourself", motto: "-"},
+            {id: 24, nama: "NABILA DWI FEBRIANA", panggilan: "Nabila Dwi", nis: "2615063", ttl: "Batam, 26 Februari 2010", zodiak: "Pisces", gender: "P", alamat: "Tanjung Uma", hobi: "Bebas", citacita: "Pengusaha", ig: "@nbiladwfbriana", motto: "-"},
+            {id: 25, nama: "NABILA PUTRI RIZANA", panggilan: "Nabila", nis: "261064", ttl: "Batam, 27 Mei 2011", zodiak: "Gemini", gender: "P", alamat: "Taman Sari", hobi: "Berenang", citacita: "Pengusaha", ig: "@nabil4putrii", motto: "-"},
+            {id: 26, nama: "RAFIDA RAMTIA JOHOR", panggilan: "Rafida", nis: "2615065", ttl: "Malaysia, 23 Mei 2011", zodiak: "Gemini", gender: "P", alamat: "-", hobi: "Memasak", citacita: "Hallal Business", ig: "@rrfdcy", motto: "-"},
+            {id: 27, nama: "REDNIA SIBURIAN", panggilan: "Rednia", nis: "2615066", ttl: "Batam, 17 Juni 2010", zodiak: "Gemini", gender: "P", alamat: "-", hobi: "Mendengar Musik", citacita: "Hakim", ig: "@aku_kriminal", motto: "-"},
+            {id: 28, nama: "SEVIRA SUDRAJAT", panggilan: "Sevira", nis: "2615067", ttl: "Jakarta, 20 April 2009", zodiak: "Taurus", gender: "P", alamat: "-", hobi: "Memasak", citacita: "Kerja Di Jepang", ig: "@sfraaasdj._", motto: "-"},
+            {id: 29, nama: "SITI NURASYFA NACHITA", panggilan: "Chita", nis: "2615068", ttl: "Cilacap, 3 Februari 2011", zodiak: "Aquarius", gender: "P", alamat: "Pondok Pelangi", hobi: "Menggambar", citacita: "Desainer Busana", ig: "@chichitaa.dkv", motto: "-"},
+            {id: 30, nama: "SYASYA DIANTI HUSODO", panggilan: "Syasya", nis: "2615069", ttl: "Batam, 4 Juli 2011", zodiak: "Cancer", gender: "P", alamat: "Perumahan Akasia Garden", hobi: "Menggambar, Membaca", citacita: "Desainer", ig: "@z.csyy", motto: "Peace of mind over everything."},
+            {id: 31, nama: "PAHIRAH AULIA RAMADANI", panggilan: "Pahirah", nis: "2615070", ttl: "Batam, 14 Agustus 2010", zodiak: "Leo", gender: "P", alamat: "-", hobi: "Menggambar", citacita: "Artist/Pelukis", ig: "@par_arua", motto: "-"},
+            {id: 32, nama: "YUSUF PUTRA ABDILLAH", panggilan: "Yusuf", nis: "2615071", ttl: "Cianjur, 10 Agustus 2010", zodiak: "Leo", gender: "L", alamat: "Tiban Lama", hobi: "Mengaji", citacita: "Investor", ig: "@ysfabdllah_", motto: "-"},
+            {id: 33, nama: "MAVI MARMARA", panggilan: "Mavi", nis: "2625112", ttl: "Batam, 24 April 2011", zodiak: "Taurus", gender: "L", alamat: "Taman Sari", hobi: "Olahraga", citacita: "Arsitek", ig: "@mavzxzz", motto: "-"},
+            {id: 34, nama: "NABILLA", panggilan: "Nabilla", nis: "2625113", ttl: "Batam, 25 Mei 2010", zodiak: "Gemini", gender: "P", alamat: "Sungai Harapan", hobi: "Olahraga", citacita: "Freeport Worker", ig: "@ilaaloavvv_", motto: "-"},
+            {id: 35, nama: "SANDYKA AMOS MANIL", panggilan: "Sandyka", nis: "2625114", ttl: "Batam, 2010", zodiak: "-", gender: "L", alamat: "Kav Patam Permai", hobi: "Running", citacita: "Atlet", ig: "@manik.201012", motto: "-"}
+        ];
+
+        let strukturData = {
+            walas: "Rizka Septialis S.Pd.",
+            ketua: "Mavi Marmara",
+            wakil: "Khairani Nabila Puteri",
+            sekretaris: "1. Syasya Dianti Husodo\n2. Nabila Putri Rizana",
+            bendahara: "1. Avara Mohana Septevi Anwar\n2. Nabila Dwi Febriana",
+            kebersihan: "1. Jeck Lison\n2. Rednia Siburian",
+            keamanan: "1. Kyara Raysa Hengkengbala\n2. Angelyn Natasya Tambunan"
+        };
+
+        let jadwalData = {
+            ganjil: {
+                Senin: ["Jam 1 (07.00): Upacara", "Jam 2-3: PPKn - Pak Oskar", "Jam 4-6: PJOK - Pak Michael", "Jam 7-8: SBDY - Pak Beni", "Jam 13.30: Agama"],
+                Selasa: ["Jam 1-4: MTK - Bu Anah", "Jam 5-6: SI - Bu Lastri", "Jam 7: BK - Bu Dita", "Jam 8-11: BINDO - Bu Aisyah"],
+                Rabu: ["Jam 1-3: SBDY - Pak Beni", "Jam 4-5: BING - Pak Adi", "Jam 6-7: PPKn - Pak Oskar", "Jam 8-10: PJOK"],
+                Kamis: ["Jam 1: Senam", "Jam 2-4: MTK - Bu Anah", "Jam 5-7: Agama", "Jam 8-11: BING - Pak Adi"],
+                Jumat: ["Jam 1: BP", "Jam 2-3: BING - Pak Adi", "Jam 4-7: BINDO - Bu Aisyah"]
+            },
+            genap: {
+                Senin: ["Jam 1: Upacara", "Jam 2-5: IPAS - Bu Aqsa", "Jam 6-8: Infor - Pak David", "Jam 9-11: DDPK - Pak Robi"],
+                Selasa: ["Jam 1-4: Infor - Pak David", "Jam 5-8: IPAS - Bu Aqsa", "Jam 9-11: DDPK - Pak Robi"],
+                Rabu: ["Jam 1-4: IPAS - Bu Aqsa", "Jam 5-6: KKA - Pak Robi", "Jam 7-10: DDPK"],
+                Kamis: ["Jam 1: Senam", "Jam 2-3: SI - Bu Lastri", "Jam 4: Walas - Bu Rizka", "Jam 5-9: DDPK"],
+                Jumat: ["Jam 1: BP", "Jam 2-5: DDPK - Pak Robi", "Jam 6-8: IPAS - Bu Aqsa"]
+            }
+        };
+
+        let piketData = {
+            Senin: ["Rafi", "Azhar", "Fransiskus", "Aisya", "Pahira", "Lenni", "Khairani"],
+            Selasa: ["Henokh", "Hormat", "Nabila Dwi", "Tika", "Vany", "Adara", "Sandyka"],
+            Rabu: ["Fariz", "Farrel", "Dimas", "Jeck", "Sevira", "Rafida", "Livi", "Kyara"],
+            Kamis: ["Median", "Dika", "Fatan", "Yusuf", "Nabila Putri", "Syasya", "Chita", "Mavi"],
+            Jumat: ["Raja", "Mario", "Avara", "Gracia", "Celline", "Nia", "Tasya", "Nabilla"]
+        };
+
+        let months = ["Juli", "Agustus", "September", "Oktober", "November", "Desember", "Januari", "Februari", "Maret", "April", "Mei", "Juni"];
+        let currentMonth = "Juli";
+        let uangKasData = {};
+        let playlistData = {};
+        let absensiData = {};
+        let saldoKasTotal = "Rp 760.000";
+        let isAdmin = false;
+
+        window.onload = function () {
+            loadLocalStorage();
+            renderSiswaCard();
+            renderStruktur();
+            renderJadwal('ganjil');
+            renderPiket();
+            renderMonthTabs();
+            renderKasTable();
+            renderAbsenTable();
+            renderPlaylistGrid();
+            populateAdminDropdowns();
+        };
+
+        // --- NAVIGATION TABS SWITCHING ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.app-screen').forEach(el => el.classList.add('hidden'));
+            document.getElementById('screen-' + tabId).classList.remove('hidden');
+
+            document.querySelectorAll('nav button').forEach(btn => {
+                btn.className = "flex flex-col items-center py-1 px-3 rounded-2xl text-choco/60 dark:text-cream/60 font-bold transition";
+            });
+            let activeBtn = document.getElementById('nav-' + tabId);
+            if(activeBtn) {
+                activeBtn.className = "flex flex-col items-center py-1 px-3 rounded-2xl text-choco dark:text-mint font-bold transition scale-105";
+            }
+            document.getElementById('main-content-area').scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        function switchSubTab(sub) {
+            if(sub === 'siswa') {
+                document.getElementById('subtab-siswa').classList.remove('hidden');
+                document.getElementById('subtab-struktur').classList.add('hidden');
+                document.getElementById('btn-sub-siswa').className = "flex-1 py-2 rounded-xl text-xs font-bold bg-choco text-mint shadow transition";
+                document.getElementById('btn-sub-struktur').className = "flex-1 py-2 rounded-xl text-xs font-bold text-choco dark:text-mint transition";
+            } else {
+                document.getElementById('subtab-siswa').classList.add('hidden');
+                document.getElementById('subtab-struktur').classList.remove('hidden');
+                document.getElementById('btn-sub-siswa').className = "flex-1 py-2 rounded-xl text-xs font-bold text-choco dark:text-mint transition";
+                document.getElementById('btn-sub-struktur').className = "flex-1 py-2 rounded-xl text-xs font-bold bg-choco text-mint shadow transition";
+            }
+        }
+
+        function switchJadwalTab(sub) {
+            if(sub === 'pelajaran') {
+                document.getElementById('subtab-mapel').classList.remove('hidden');
+                document.getElementById('subtab-piket').classList.add('hidden');
+                document.getElementById('btn-jadwal-mapel').className = "flex-1 py-2 rounded-xl text-xs font-bold bg-choco text-mint shadow transition";
+                document.getElementById('btn-jadwal-piket').className = "flex-1 py-2 rounded-xl text-xs font-bold text-choco dark:text-mint transition";
+            } else {
+                document.getElementById('subtab-mapel').classList.add('hidden');
+                document.getElementById('subtab-piket').classList.remove('hidden');
+                document.getElementById('btn-jadwal-mapel').className = "flex-1 py-2 rounded-xl text-xs font-bold text-choco dark:text-mint transition";
+                document.getElementById('btn-jadwal-piket').className = "flex-1 py-2 rounded-xl text-xs font-bold bg-choco text-mint shadow transition";
+            }
+        }
+
+        function switchAppTab(sub) {
+            if(sub === 'kas') {
+                document.getElementById('view-kas').classList.remove('hidden');
+                document.getElementById('view-absen').classList.add('hidden');
+                document.getElementById('btn-app-kas').className = "flex-1 py-2 rounded-xl text-xs font-bold bg-choco text-mint shadow transition";
+                document.getElementById('btn-app-absen').className = "flex-1 py-2 rounded-xl text-xs font-bold text-choco dark:text-mint transition";
+            } else {
+                document.getElementById('view-kas').classList.add('hidden');
+                document.getElementById('view-absen').classList.remove('hidden');
+                document.getElementById('btn-app-kas').className = "flex-1 py-2 rounded-xl text-xs font-bold text-choco dark:text-mint transition";
+                document.getElementById('btn-app-absen').className = "flex-1 py-2 rounded-xl text-xs font-bold bg-choco text-mint shadow transition";
+            }
+        }
+
+        // --- DARK MODE ---
+        function toggleDarkMode() {
+            let html = document.documentElement;
+            let icon = document.getElementById('theme-icon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                icon.className = 'fa-solid fa-moon text-xs';
+            } else {
+                html.classList.add('dark');
+                icon.className = 'fa-solid fa-sun text-xs';
+            }
+        }
+
+        // --- ADMIN LOGIN ---
+        function openAdminModal() {
+            if (isAdmin) {
+                if (confirm("Keluar dari Admin Mode?")) {
+                    isAdmin = false;
+                    document.getElementById('admin-badge-text').innerText = "ADMIN";
+                    document.getElementById('admin-badge-btn').classList.remove('bg-green-600');
+                    document.getElementById('admin-badge-btn').classList.add('bg-choco');
+                    toggleAdminUI(false);
+                    alert("Berhasil keluar dari mode Admin.");
+                }
+            } else {
+                document.getElementById('admin-password-input').value = "";
+                document.getElementById('admin-modal').classList.remove('hidden');
+            }
+        }
+
+        function closeAdminModal() {
+            document.getElementById('admin-modal').classList.add('hidden');
+        }
+
+        function verifyAdminPassword() {
+            let pass = document.getElementById('admin-password-input').value;
+            if (pass === "KAMPUNG") {
+                isAdmin = true;
+                closeAdminModal();
+                document.getElementById('admin-badge-text').innerText = "ACTIVE";
+                document.getElementById('admin-badge-btn').classList.remove('bg-choco');
+                document.getElementById('admin-badge-btn').classList.add('bg-green-600');
+                toggleAdminUI(true);
+                alert("Login Admin Berhasil!");
+            } else {
+                alert("Password salah!");
+            }
+        }
+
+        function toggleAdminUI(show) {
+            let adminBoxes = [
+                'admin-saldo-box', 'admin-add-siswa-box', 'admin-struktur-box',
+                'admin-jadwal-box', 'admin-piket-box', 'admin-kas-box',
+                'admin-absen-box', 'admin-playlist-box', 'admin-biodata-edit-btn'
+            ];
+            adminBoxes.forEach(id => {
+                let el = document.getElementById(id);
+                if (el) {
+                    if (show) el.classList.remove('hidden');
+                    else el.classList.add('hidden');
+                }
+            });
+
+            document.querySelectorAll('.admin-only-col').forEach(col => {
+                if (show) col.classList.remove('hidden');
+                else col.classList.add('hidden');
+            });
+            renderKasTable();
+        }
+
+        // --- RENDERING FUNCTIONS ---
+        function renderSiswaCard() {
+            let grid = document.getElementById('siswa-grid');
+            grid.innerHTML = "";
+            siswaList.forEach(s => {
+                let item = document.createElement('div');
+                item.className = "bg-cream dark:bg-choco-dark p-3 rounded-2xl border border-mint shadow-md flex items-center justify-between cursor-pointer hover:bg-mint/10 transition";
+                item.onclick = () => openBiodataModal(s.id);
+                item.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 bg-mint/40 text-choco dark:text-mint rounded-full flex items-center justify-center font-bold text-xs">
+                            ${s.id}
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-xs text-choco dark:text-mint">${s.nama}</h4>
+                            <p class="text-[10px] opacity-75">Panggilan: ${s.panggilan} • NIS: ${s.nis}</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-[10px] opacity-50"></i>
+                `;
+                grid.appendChild(item);
+            });
+        }
+
+        function filterSiswa() {
+            let kw = document.getElementById('search-siswa').value.toLowerCase();
+            let grid = document.getElementById('siswa-grid');
+            grid.innerHTML = "";
+            let filtered = siswaList.filter(s => s.nama.toLowerCase().includes(kw) || s.panggilan.toLowerCase().includes(kw));
+            filtered.forEach(s => {
+                let item = document.createElement('div');
+                item.className = "bg-cream dark:bg-choco-dark p-3 rounded-2xl border border-mint shadow-md flex items-center justify-between cursor-pointer hover:bg-mint/10 transition";
+                item.onclick = () => openBiodataModal(s.id);
+                item.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 bg-mint/40 text-choco dark:text-mint rounded-full flex items-center justify-center font-bold text-xs">
+                            ${s.id}
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-xs text-choco dark:text-mint">${s.nama}</h4>
+                            <p class="text-[10px] opacity-75">Panggilan: ${s.panggilan}</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-[10px] opacity-50"></i>
+                `;
+                grid.appendChild(item);
+            });
+        }
+
+        let currentSelectedSiswaId = null;
+        function openBiodataModal(id) {
+            currentSelectedSiswaId = id;
+            let s = siswaList.find(x => x.id === id);
+            if (!s) return;
+            document.getElementById('modal-nama-lengkap').innerText = s.nama;
+            document.getElementById('modal-panggilan').innerText = "Panggilan: " + s.panggilan;
+            document.getElementById('modal-nis').innerText = s.nis;
+            document.getElementById('modal-ttl').innerText = s.ttl;
+            document.getElementById('modal-zodiak').innerText = s.zodiak;
+            document.getElementById('modal-gender').innerText = s.gender === 'P' ? 'Perempuan' : 'Laki-Laki';
+            document.getElementById('modal-alamat').innerText = s.alamat;
+            document.getElementById('modal-hobi').innerText = s.hobi;
+            document.getElementById('modal-citacita').innerText = s.citacita;
+            document.getElementById('modal-ig').innerText = s.ig;
+            document.getElementById('modal-motto').innerText = '"' + s.motto + '"';
+            document.getElementById('biodata-modal').classList.remove('hidden');
+        }
+
+        function closeBiodataModal() {
+            document.getElementById('biodata-modal').classList.add('hidden');
+        }
+
+        function openAdminEditBiodata() {
+            if (!isAdmin) return;
+            let s = siswaList.find(x => x.id === currentSelectedSiswaId);
+            if (!s) return;
+            let newNama = prompt("Edit Nama:", s.nama);
+            if (newNama !== null) s.nama = newNama;
+            let newMotto = prompt("Edit Motto:", s.motto);
+            if (newMotto !== null) s.motto = newMotto;
+            saveLocalStorage();
+            renderSiswaCard();
+            openBiodataModal(currentSelectedSiswaId);
+            alert("Biodata diperbarui!");
+        }
+
+        function addNewSiswa() {
+            if (!isAdmin) return;
+            let nama = document.getElementById('new-nama').value;
+            let panggilan = document.getElementById('new-panggilan').value;
+            let nis = document.getElementById('new-nis').value;
+            let gender = document.getElementById('new-gender').value;
+            if(!nama || !nis) { alert("Nama dan NIS wajib diisi!"); return; }
+            siswaList.push({ id: siswaList.length + 1, nama, panggilan: panggilan || nama, nis, ttl: "Batam", zodiak: "-", gender, alamat: "Batam", hobi: "Desain", citacita: "Desainer", ig: "@dkv2", motto: "-" });
+            saveLocalStorage();
+            renderSiswaCard();
+            populateAdminDropdowns();
+            alert("Siswa ditambahkan!");
+            document.getElementById('new-nama').value = "";
+            document.getElementById('new-nis').value = "";
+        }
+
+        function renderStruktur() {
+            let container = document.getElementById('struktur-container');
+            container.innerHTML = `
+                <div class="bg-cream dark:bg-choco-dark p-3.5 rounded-2xl border border-mint shadow flex items-center justify-between"><span class="text-xs font-semibold opacity-75">Wali Kelas</span><span class="text-xs font-bold">${strukturData.walas}</span></div>
+                <div class="bg-cream dark:bg-choco-dark p-3.5 rounded-2xl border border-mint shadow flex items-center justify-between"><span class="text-xs font-semibold opacity-75">Ketua Kelas</span><span class="text-xs font-bold">${strukturData.ketua}</span></div>
+                <div class="bg-cream dark:bg-choco-dark p-3.5 rounded-2xl border border-mint shadow flex items-center justify-between"><span class="text-xs font-semibold opacity-75">Wakil Ketua</span><span class="text-xs font-bold">${strukturData.wakil}</span></div>
+                <div class="bg-cream dark:bg-choco-dark p-3.5 rounded-2xl border border-mint shadow flex items-center justify-between"><span class="text-xs font-semibold opacity-75">Sekretaris</span><span class="text-xs font-bold whitespace-pre-line text-right">${strukturData.sekretaris}</span></div>
+                <div class="bg-cream dark:bg-choco-dark p-3.5 rounded-2xl border border-mint shadow flex items-center justify-between"><span class="text-xs font-semibold opacity-75">Bendahara</span><span class="text-xs font-bold whitespace-pre-line text-right">${strukturData.bendahara}</span></div>
+                <div class="bg-cream dark:bg-choco-dark p-3.5 rounded-2xl border border-mint shadow flex items-center justify-between"><span class="text-xs font-semibold opacity-75">Seksi Kebersihan</span><span class="text-xs font-bold whitespace-pre-line text-right">${strukturData.kebersihan}</span></div>
+                <div class="bg-cream dark:bg-choco-dark p-3.5 rounded-2xl border border-mint shadow flex items-center justify-between"><span class="text-xs font-semibold opacity-75">Seksi Keamanan</span><span class="text-xs font-bold whitespace-pre-line text-right">${strukturData.keamanan}</span></div>
+            `;
+        }
+
+        function updateStruktur() {
+            if (!isAdmin) return;
+            let key = document.getElementById('edit-strukt-id').value;
+            let val = document.getElementById('edit-strukt-val').value;
+            if(!val) return;
+            strukturData[key] = val;
+            saveLocalStorage();
+            renderStruktur();
+            alert("Struktur diperbarui!");
+            document.getElementById('edit-strukt-val').value = "";
+        }
+
+        function switchJadwal(type) {
+            if(type === 'ganjil') {
+                document.getElementById('btn-ganjil').className = "flex-1 py-1.5 rounded-xl text-xs font-bold bg-choco text-mint shadow";
+                document.getElementById('btn-genap').className = "flex-1 py-1.5 rounded-xl text-xs font-bold bg-mint/40 text-choco dark:text-mint";
+                renderJadwal('ganjil');
+            } else {
+                document.getElementById('btn-genap').className = "flex-1 py-1.5 rounded-xl text-xs font-bold bg-choco text-mint shadow";
+                document.getElementById('btn-ganjil').className = "flex-1 py-1.5 rounded-xl text-xs font-bold bg-mint/40 text-choco dark:text-mint";
+                renderJadwal('genap');
+            }
+        }
+
+        function renderJadwal(minggu) {
+            let container = document.getElementById('jadwal-container');
+            container.innerHTML = "";
+            let data = jadwalData[minggu];
+            for(let hari in data) {
+                let card = document.createElement('div');
+                card.className = "bg-cream dark:bg-choco-dark p-4 rounded-2xl border border-mint shadow space-y-2";
+                let list = data[hari].map(item => `<li class="text-[11px] py-0.5 border-b border-choco/10">${item}</li>`).join('');
+                card.innerHTML = `<h4 class="font-bold text-xs text-choco dark:text-mint flex items-center gap-1.5"><i class="fa-solid fa-calendar-day"></i> ${hari}</h4><ul class="space-y-1">${list}</ul>`;
+                container.appendChild(card);
+            }
+        }
+
+        function addJadwalMapel() {
+            if(!isAdmin) return;
+            let m = document.getElementById('jadwal-minggu-edit').value;
+            let h = document.getElementById('jadwal-hari-edit').value;
+            let mapel = document.getElementById('jadwal-mapel-edit').value;
+            if(!mapel) return;
+            jadwalData[m][h].push(mapel);
+            saveLocalStorage();
+            renderJadwal(m);
+            alert("Jadwal ditambahkan!");
+            document.getElementById('jadwal-mapel-edit').value = "";
+        }
+
+        function renderPiket() {
+            let container = document.getElementById('piket-container');
+            container.innerHTML = "";
+            for(let hari in piketData) {
+                let card = document.createElement('div');
+                card.className = "bg-cream dark:bg-choco-dark p-4 rounded-2xl border border-mint shadow space-y-2";
+                let list = piketData[hari].map(n => `<li class="text-[11px] py-0.5 border-b border-choco/10 font-medium">• ${n}</li>`).join('');
+                card.innerHTML = `<h4 class="font-bold text-xs text-choco dark:text-mint flex items-center gap-1.5"><i class="fa-solid fa-broom"></i> ${hari}</h4><ul class="space-y-1">${list}</ul>`;
+                container.appendChild(card);
+            }
+        }
+
+        function addPiketSiswa() {
+            if(!isAdmin) return;
+            let h = document.getElementById('piket-hari-edit').value;
+            let n = document.getElementById('piket-nama-edit').value;
+            if(!n) return;
+            piketData[h].push(n);
+            saveLocalStorage();
+            renderPiket();
+            alert("Petugas piket ditambahkan!");
+            document.getElementById('piket-nama-edit').value = "";
+        }
+
+        function renderMonthTabs() {
+            let tabs = document.getElementById('month-tabs');
+            tabs.innerHTML = "";
+            months.forEach(m => {
+                let btn = document.createElement('button');
+                btn.className = `px-3 py-1.5 rounded-xl text-[11px] font-bold transition whitespace-nowrap ${m === currentMonth ? 'bg-choco text-mint shadow' : 'bg-mint/30'}`;
+                btn.innerText = m;
+                btn.onclick = () => { currentMonth = m; renderMonthTabs(); renderKasTable(); };
+                tabs.appendChild(btn);
+            });
+        }
+
+        function renderKasTable() {
+            document.getElementById('current-month-title').innerText = "Bulan: " + currentMonth + " (Target Rp 20K)";
+            let tbody = document.getElementById('kas-table-body');
+            tbody.innerHTML = "";
+            siswaList.forEach((s, idx) => {
+                let bayar = (uangKasData[s.nama] && uangKasData[s.nama][currentMonth] !== undefined) ? uangKasData[s.nama][currentMonth] : 0;
+                let statusHtml = bayar >= 20000 ? `<span class="bg-green-100 text-green-700 font-bold px-2 py-0.5 rounded-full text-[9px]">LUNAS</span>` : `<span class="bg-red-100 text-red-700 font-bold px-2 py-0.5 rounded-full text-[9px]">BELUM</span>`;
+
+                let row = document.createElement('tr');
+                row.className = "border-b border-choco/10";
+                row.innerHTML = `
+                    <td class="py-2 px-2">${idx + 1}</td>
+                    <td class="py-2 px-2 font-bold">${s.nama}</td>
+                    <td class="py-2 px-2">Rp ${bayar.toLocaleString()}</td>
+                    <td class="py-2 px-2">${statusHtml}</td>
+                    <td class="py-2 px-2 text-center admin-only-col ${isAdmin ? '' : 'hidden'}">
+                        <button onclick="quickPay('${s.nama}')" class="bg-green-600 text-white px-2 py-0.5 rounded text-[9px] font-bold">Bayar</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function filterKas() {
+            let kw = document.getElementById('search-kas').value.toLowerCase();
+            let tbody = document.getElementById('kas-table-body');
+            tbody.innerHTML = "";
+            let filtered = siswaList.filter(s => s.nama.toLowerCase().includes(kw));
+            filtered.forEach((s, idx) => {
+                let bayar = (uangKasData[s.nama] && uangKasData[s.nama][currentMonth] !== undefined) ? uangKasData[s.nama][currentMonth] : 0;
+                let statusHtml = bayar >= 20000 ? `<span class="bg-green-100 text-green-700 font-bold px-2 py-0.5 rounded-full text-[9px]">LUNAS</span>` : `<span class="bg-red-100 text-red-700 font-bold px-2 py-0.5 rounded-full text-[9px]">BELUM</span>`;
+
+                let row = document.createElement('tr');
+                row.className = "border-b border-choco/10";
+                row.innerHTML = `
+                    <td class="py-2 px-2">${s.id}</td>
+                    <td class="py-2 px-2 font-bold">${s.nama}</td>
+                    <td class="py-2 px-2">Rp ${bayar.toLocaleString()}</td>
+                    <td class="py-2 px-2">${statusHtml}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function quickPay(nama) {
+            if(!isAdmin) return;
+            if(!uangKasData[nama]) uangKasData[nama] = {};
+            uangKasData[nama][currentMonth] = 20000;
+            saveLocalStorage();
+            renderKasTable();
+        }
+
+        function updateKasData() {
+            if(!isAdmin) return;
+            let nama = document.getElementById('kas-edit-siswa').value;
+            let bulan = document.getElementById('kas-edit-bulan').value;
+            let nom = parseInt(document.getElementById('kas-edit-nominal').value);
+            if(isNaN(nom)) return;
+            if(!uangKasData[nama]) uangKasData[nama] = {};
+            uangKasData[nama][bulan] = nom;
+            saveLocalStorage();
+            renderKasTable();
+            alert("Kas diperbarui!");
+        }
+
+        function updateSaldoKas() {
+            if(!isAdmin) return;
+            let val = document.getElementById('input-saldo-kas').value;
+            if(!val) return;
+            saldoKasTotal = val;
+            document.getElementById('display-saldo-kas').innerText = saldoKasTotal;
+            saveLocalStorage();
+            alert("Saldo diperbarui!");
+        }
+
+        function renderAbsenTable() {
+            let tbody = document.getElementById('absen-table-body');
+            tbody.innerHTML = "";
+            siswaList.forEach((s, idx) => {
+                let st = absensiData[s.nama] || "Hadir";
+                let row = document.createElement('tr');
+                row.className = "border-b border-choco/10";
+                row.innerHTML = `
+                    <td class="py-2 px-2">${idx + 1}</td>
+                    <td class="py-2 px-2 font-bold">${s.nama}</td>
+                    <td class="py-2 px-2"><span class="bg-mint/40 px-2 py-0.5 rounded text-[9px] font-bold">${st}</span></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function filterAbsen() {
+            let kw = document.getElementById('search-absen').value.toLowerCase();
+            let tbody = document.getElementById('absen-table-body');
+            tbody.innerHTML = "";
+            let filtered = siswaList.filter(s => s.nama.toLowerCase().includes(kw));
+            filtered.forEach((s, idx) => {
+                let st = absensiData[s.nama] || "Hadir";
+                let row = document.createElement('tr');
+                row.className = "border-b border-choco/10";
+                row.innerHTML = `
+                    <td class="py-2 px-2">${s.id}</td>
+                    <td class="py-2 px-2 font-bold">${s.nama}</td>
+                    <td class="py-2 px-2"><span class="bg-mint/40 px-2 py-0.5 rounded text-[9px] font-bold">${st}</span></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateAbsenData() {
+            if(!isAdmin) return;
+            let nama = document.getElementById('absen-edit-siswa').value;
+            let st = document.getElementById('absen-edit-status').value;
+            absensiData[nama] = st;
+            saveLocalStorage();
+            renderAbsenTable();
+            alert("Absen disimpan!");
+        }
+
+        function renderPlaylistGrid() {
+            let grid = document.getElementById('playlist-grid');
+            grid.innerHTML = "";
+            siswaList.forEach(s => {
+                let song = playlistData[s.nama] || "Lagu Favorit X DKV 2";
+                let card = document.createElement('div');
+                card.className = "bg-mint/20 dark:bg-choco p-3 rounded-2xl border border-choco/20 flex items-center justify-between";
+                card.innerHTML = `
+                    <div class="flex items-center gap-2.5 overflow-hidden">
+                        <i class="fa-solid fa-compact-disc text-choco dark:text-mint animate-spin-slow"></i>
+                        <div class="truncate">
+                            <h4 class="font-bold text-xs truncate">${s.nama}</h4>
+                            <p class="text-[10px] italic opacity-80 truncate">🎵 "${song}"</p>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterPlaylist() {
+            let kw = document.getElementById('search-playlist').value.toLowerCase();
+            let grid = document.getElementById('playlist-grid');
+            grid.innerHTML = "";
+            let filtered = siswaList.filter(s => s.nama.toLowerCase().includes(kw) || (playlistData[s.nama] && playlistData[s.nama].toLowerCase().includes(kw)));
+            filtered.forEach(s => {
+                let song = playlistData[s.nama] || "Lagu Favorit X DKV 2";
+                let card = document.createElement('div');
+                card.className = "bg-mint/20 dark:bg-choco p-3 rounded-2xl border border-choco/20 flex items-center justify-between";
+                card.innerHTML = `
+                    <div class="flex items-center gap-2.5 overflow-hidden">
+                        <i class="fa-solid fa-compact-disc text-choco dark:text-mint animate-spin-slow"></i>
+                        <div class="truncate">
+                            <h4 class="font-bold text-xs truncate">${s.nama}</h4>
+                            <p class="text-[10px] italic opacity-80 truncate">🎵 "${song}"</p>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function updatePlaylistData() {
+            if(!isAdmin) return;
+            let nama = document.getElementById('playlist-edit-siswa').value;
+            let lagu = document.getElementById('playlist-edit-lagu').value;
+            if(!lagu) return;
+            playlistData[nama] = lagu;
+            saveLocalStorage();
+            renderPlaylistGrid();
+            alert("Lagu diperbarui!");
+            document.getElementById('playlist-edit-lagu').value = "";
+        }
+
+        function populateAdminDropdowns() {
+            ['kas-edit-siswa', 'absen-edit-siswa', 'playlist-edit-siswa'].forEach(id => {
+                let sel = document.getElementById(id);
+                if(sel) {
+                    sel.innerHTML = "";
+                    siswaList.forEach(s => {
+                        let opt = document.createElement('option');
+                        opt.value = s.nama; opt.innerText = s.nama;
+                        sel.appendChild(opt);
+                    });
+                }
+            });
+            let kasBulan = document.getElementById('kas-edit-bulan');
+            if(kasBulan) {
+                kasBulan.innerHTML = "";
+                months.forEach(m => {
+                    let opt = document.createElement('option');
+                    opt.value = m; opt.innerText = m;
+                    kasBulan.appendChild(opt);
+                });
+            }
+        }
+
+        function saveLocalStorage() {
+            localStorage.setItem('dkv2_siswa', JSON.stringify(siswaList));
+            localStorage.setItem('dkv2_struktur', JSON.stringify(strukturData));
+            localStorage.setItem('dkv2_jadwal', JSON.stringify(jadwalData));
+            localStorage.setItem('dkv2_piket', JSON.stringify(piketData));
+            localStorage.setItem('dkv2_uangkas', JSON.stringify(uangKasData));
+            localStorage.setItem('dkv2_playlist', JSON.stringify(playlistData));
+            localStorage.setItem('dkv2_absen', JSON.stringify(absensiData));
+            localStorage.setItem('dkv2_saldokas', saldoKasTotal);
+        }
+
+        function loadLocalStorage() {
+            if(localStorage.getItem('dkv2_siswa')) siswaList = JSON.parse(localStorage.getItem('dkv2_siswa'));
+            if(localStorage.getItem('dkv2_struktur')) strukturData = JSON.parse(localStorage.getItem('dkv2_struktur'));
+            if(localStorage.getItem('dkv2_jadwal')) jadwalData = JSON.parse(localStorage.getItem('dkv2_jadwal'));
+            if(localStorage.getItem('dkv2_piket')) piketData = JSON.parse(localStorage.getItem('dkv2_piket'));
+            if(localStorage.getItem('dkv2_uangkas')) uangKasData = JSON.parse(localStorage.getItem('dkv2_uangkas'));
+            if(localStorage.getItem('dkv2_playlist')) playlistData = JSON.parse(localStorage.getItem('dkv2_playlist'));
+            if(localStorage.getItem('dkv2_absen')) absensiData = JSON.parse(localStorage.getItem('dkv2_absen'));
+            if(localStorage.getItem('dkv2_saldokas')) {
+                saldoKasTotal = localStorage.getItem('dkv2_saldokas');
+                let el = document.getElementById('display-saldo-kas');
+                if(el) el.innerText = saldoKasTotal;
+            }
+        }
+    </script>
+</body>
+
+</html>
